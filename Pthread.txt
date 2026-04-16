@@ -1,0 +1,124 @@
+---SIMPLE PTHREADCODE----
+
+#include<stdio.h>
+#include<stdlib.h>
+#include<pthread.h>
+int thread_count;
+void* Hello(void* rank);
+int main(int argc,char* argv[]){
+   long thread;
+   pthread_t *thread_handles;
+   thread_count=strtol(argv[1],NULL,10);
+   thread_handles=malloc(thread_count* sizeof(pthread_t));
+   for(thread=0;thread<thread_count;thread++)
+      pthread_create(&thread_handles[thread],NULL,Hello,(void*)thread);
+      printf("hello from main thread\n");
+      for(thread=0;thread<thread_count;thread++)
+	 pthread_join(thread_handles[thread],NULL);
+      free(thread_handles);
+   return 0;
+      
+}
+void* Hello(void* rank){
+   long my_rank=(long)rank;
+   printf("hello from thread %d of %d\n",my_rank,thread_count);
+}
+-----------ADDITION MULTIPICATION----------
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+
+#define MAX 10
+int A[MAX][MAX], B[MAX][MAX];
+int ADD[MAX][MAX], MUL[MAX][MAX];
+int r1, r2, c1, c2;
+void *addition(void *arg) {
+    for (int i = 0; i < r1; i++) {
+        for (int j = 0; j < c1; j++) {
+            ADD[i][j] = A[i][j] + B[i][j];
+        }
+    }
+    pthread_exit(NULL);
+}
+void *multiplication(void *arg) {
+    for (int i = 0; i < r1; i++) {
+        for (int j = 0; j < c2; j++) {
+            MUL[i][j] = 0;
+            for (int k = 0; k < c1; k++) {
+                MUL[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+    pthread_exit(NULL);
+}
+
+int main() {
+    pthread_t thread1, thread2;
+    printf("Enter rows and columns for Matrix A: ");
+    scanf("%d %d", &r1, &c1);
+    printf("Enter rows and columns for Matrix B: ");
+    scanf("%d %d", &r2, &c2);
+    if (c1 != r2) {
+        printf("\nError: Columns of A must equal rows of B for multiplication.\n");
+        return 1;
+    }
+    printf("\nEnter elements of Matrix A:\n");
+    for (int i = 0; i < r1; i++)
+        for (int j = 0; j < c1; j++)
+            scanf("%d", &A[i][j]);
+
+    printf("\nEnter elements of Matrix B:\n");
+    for (int i = 0; i < r2; i++)
+        for (int j = 0; j < c2; j++)
+            scanf("%d", &B[i][j]);
+    pthread_create(&thread1, NULL, addition, NULL);
+    pthread_create(&thread2, NULL, multiplication, NULL);
+    pthread_join(thread1, NULL);
+    pthread_join(thread2, NULL);
+    printf("\n--- Matrix Addition Result ---\n");
+    for (int i = 0; i < r1; i++) {
+        for (int j = 0; j < c1; j++) {
+            printf("%d\t", ADD[i][j]);
+        }
+        printf("\n");
+    }
+    printf("\n--- Matrix Multiplication Result ---\n");
+    for (int i = 0; i < r1; i++) {
+        for (int j = 0; j < c2; j++) {
+            printf("%d\t", MUL[i][j]);
+        }
+        printf("\n");
+    }
+
+    return 0;
+}
+-----SUM OF N NUMBER-------
+#include<stdio.h>
+#include<stdlib.h>
+#include<pthread.h>
+#define MAX 10
+int arr[MAX];
+int i,n,sum=0;
+void* calcsum(void* arg){
+   for(i=0;i<n;i++){
+      sum+=arr[i];
+   }
+   pthread_exit(NULL);
+}
+int main() {
+    pthread_t t1;
+    printf("Enter number of elements:");
+    scanf("%d", &n);
+    printf("Enter %d elements:\n", n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &arr[i]);
+    }
+    pthread_create(&t1,NULL,calcsum, NULL);
+    pthread_join(t1,NULL);
+    printf("\nSum of %d elements = %d\n",n,sum );
+    return 0;
+}
+
+
+
