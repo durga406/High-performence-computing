@@ -1,0 +1,110 @@
+#include <stdio.h>
+#include <omp.h>
+double f(double x) {
+    return x * x;
+}
+int main() {
+    int n, i;
+    double a, b, h;
+    double sum1 = 0.0, sum2 = 0.0, sum3 = 0.0;
+    double result1, result2, result3;
+    printf("Enter lower limit (a): ");
+    scanf("%lf", &a);
+    printf("Enter upper limit (b): ");
+    scanf("%lf", &b);
+    printf("Enter number of trapezoids (n): ");
+    scanf("%d", &n);
+    h = (b - a) / n;
+    #pragma omp parallel
+    {
+        double local_sum1 = 0.0;
+        #pragma omp for
+        for (i = 1; i < n; i++) {
+            double x = a + i * h;
+            local_sum1 += f(x);
+        }
+        #pragma omp critical
+        sum1 += local_sum1;
+    }
+    result1 = h * ((f(a) + f(b)) / 2.0 + sum1);
+
+
+    #pragma omp parallel for reduction(+:sum2)
+    for (i = 1; i < n; i++) {
+        double x = a + i * h;
+        sum2 += f(x);
+    }
+    result2 = h * ((f(a) + f(b)) / 2.0 + sum2);
+
+    #pragma omp parallel
+    {
+        double local_sum3 = 0.0;
+        #pragma omp for
+        for (i = 1; i < n; i++) {
+            double x = a + i * h;
+            local_sum3 += f(x);
+        }
+        #pragma omp critical
+        sum3 += local_sum3;
+    }
+    result3 = h * ((f(a) + f(b)) / 2.0 + sum3);
+    printf("\nResults:\n");
+    printf("Critical Section: %f\n", result1);
+    printf("Reduction Clause: %f\n", result2);
+    printf("Manual Parallel : %f\n", result3);
+
+    return 0;
+}
+
+#include<stdio.h>
+#include<omp.h>
+int main(){
+   int n,i;
+   printf("Enter the no.of elements :\n");
+   scanf("%d",&n);
+   int ar[n];
+   printf("Enter the elements :\n");
+   for(i=0;i<n;i++){
+      scanf("%d",&ar[i]);
+   }
+   int count,target,thread_count;
+   printf("Enter the target :\n");
+   scanf("%d",&target);
+   count=0;
+   printf("Enter the thread count :\n");
+   scanf("%d",&thread_count);
+#pragma omp parallel for num_threads(thread_count) reduction(+:count)
+   for(i=0;i<n;i++){
+      if(ar[i]<target){
+         count++;
+      }
+   }
+   printf("No of elements less than the target %d is %d\n",target,count);
+   return 0;
+}
+
+#include<stdio.h>
+#include<omp.h>
+int main(){
+   int n,i;
+   printf("Enter the no.of elements :\n");
+   scanf("%d",&n);
+   int ar[n];
+   printf("Enter the elements :\n");
+   for(i=0;i<n;i++){
+      scanf("%d",&ar[i]);
+   }
+   int thread_count;
+   printf("Enter the thread count :\n");
+   scanf("%d",&thread_count);
+   int max_value=ar[0];
+#pragma omp parallel for num_threads(thread_count) reduction(max:max_value)
+   for(i=0;i<n;i++){
+      if(ar[i]>max_value){
+         max_value=ar[i];
+      }
+   }
+   printf("Maximum element in the array is %d\n",max_value);
+   return 0;
+}
+
